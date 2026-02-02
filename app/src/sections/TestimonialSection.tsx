@@ -23,108 +23,171 @@ const TestimonialSection = ({ className = '' }: TestimonialSectionProps) => {
     const section = sectionRef.current;
     if (!section) return;
 
+    const mm = gsap.matchMedia();
+
     const ctx = gsap.context(() => {
-      const scrollTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: '+=130%',
-          pin: true,
-          scrub: 0.6,
-        },
+      mm.add('(min-width: 768px)', () => {
+        const scrollTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: '+=130%',
+            pin: true,
+            scrub: 0.6,
+          },
+        });
+
+        // ENTRANCE (0-30%)
+        // Image enters from bottom
+        scrollTl.fromTo(
+          imageRef.current,
+          { y: '100vh', scale: 1.10, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, ease: 'none' },
+          0
+        );
+
+        // Quote lines enter from left with stagger
+        scrollTl.fromTo(
+          line1Ref.current,
+          { x: '-45vw', opacity: 0 },
+          { x: 0, opacity: 1, ease: 'none' },
+          0
+        );
+        scrollTl.fromTo(
+          line2Ref.current,
+          { x: '-45vw', opacity: 0 },
+          { x: 0, opacity: 1, ease: 'none' },
+          0.06
+        );
+        scrollTl.fromTo(
+          line3Ref.current,
+          { x: '-45vw', opacity: 0 },
+          { x: 0, opacity: 1, ease: 'none' },
+          0.12
+        );
+
+        // Attribution enters from right
+        scrollTl.fromTo(
+          attributionRef.current,
+          { x: '45vw', opacity: 0 },
+          { x: 0, opacity: 1, ease: 'none' },
+          0.08
+        );
+
+        // Red rule draws in
+        scrollTl.fromTo(
+          ruleRef.current,
+          { scaleX: 0 },
+          { scaleX: 1, ease: 'none', transformOrigin: 'left center' },
+          0.10
+        );
+
+        // CTA fades in
+        scrollTl.fromTo(
+          ctaRef.current,
+          { y: 20, opacity: 0 },
+          { y: 0, opacity: 1, ease: 'none' },
+          0.14
+        );
+
+        // EXIT (70-100%)
+        scrollTl.fromTo(
+          imageRef.current,
+          { y: 0, scale: 1, opacity: 1 },
+          { y: '-26vh', scale: 1.06, opacity: 0, ease: 'power2.in' },
+          0.70
+        );
+
+        scrollTl.fromTo(
+          [line1Ref.current, line2Ref.current, line3Ref.current],
+          { x: 0, opacity: 1 },
+          { x: '-18vw', opacity: 0, ease: 'power2.in', stagger: 0.02 },
+          0.70
+        );
+
+        scrollTl.fromTo(
+          attributionRef.current,
+          { x: 0, opacity: 1 },
+          { x: '18vw', opacity: 0, ease: 'power2.in' },
+          0.70
+        );
+
+        scrollTl.fromTo(
+          ruleRef.current,
+          { scaleX: 1, opacity: 1 },
+          { scaleX: 0, opacity: 0, ease: 'power2.in', transformOrigin: 'right center' },
+          0.72
+        );
+
+        scrollTl.fromTo(
+          ctaRef.current,
+          { y: 0, opacity: 1 },
+          { y: '12vh', opacity: 0, ease: 'power2.in' },
+          0.74
+        );
+
+        return () => {
+          scrollTl.scrollTrigger?.kill();
+          scrollTl.kill();
+        };
       });
 
-      // ENTRANCE (0-30%)
-      // Image enters from bottom
-      scrollTl.fromTo(
-        imageRef.current,
-        { y: '100vh', scale: 1.10, opacity: 0 },
-        { y: 0, scale: 1, opacity: 1, ease: 'none' },
-        0
-      );
+      mm.add('(max-width: 767px)', () => {
+        const revealTl = gsap.timeline({
+          defaults: { immediateRender: false },
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 80%',
+            toggleActions: 'play none none none',
+          },
+        });
 
-      // Quote lines enter from left with stagger
-      scrollTl.fromTo(
-        line1Ref.current,
-        { x: '-45vw', opacity: 0 },
-        { x: 0, opacity: 1, ease: 'none' },
-        0
-      );
-      scrollTl.fromTo(
-        line2Ref.current,
-        { x: '-45vw', opacity: 0 },
-        { x: 0, opacity: 1, ease: 'none' },
-        0.06
-      );
-      scrollTl.fromTo(
-        line3Ref.current,
-        { x: '-45vw', opacity: 0 },
-        { x: 0, opacity: 1, ease: 'none' },
-        0.12
-      );
+        revealTl.fromTo(
+          imageRef.current,
+          { y: 28, scale: 1.03, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.9, ease: 'power2.out' },
+          0
+        );
 
-      // Attribution enters from right
-      scrollTl.fromTo(
-        attributionRef.current,
-        { x: '45vw', opacity: 0 },
-        { x: 0, opacity: 1, ease: 'none' },
-        0.08
-      );
+        revealTl.fromTo(
+          [line1Ref.current, line2Ref.current, line3Ref.current],
+          { x: -18, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.7, ease: 'power2.out', stagger: 0.08 },
+          0.05
+        );
 
-      // Red rule draws in
-      scrollTl.fromTo(
-        ruleRef.current,
-        { scaleX: 0 },
-        { scaleX: 1, ease: 'none', transformOrigin: 'left center' },
-        0.10
-      );
+        revealTl.fromTo(
+          attributionRef.current,
+          { x: 18, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.65, ease: 'power2.out' },
+          0.14
+        );
 
-      // CTA fades in
-      scrollTl.fromTo(
-        ctaRef.current,
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, ease: 'none' },
-        0.14
-      );
+        revealTl.fromTo(
+          ruleRef.current,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.5, ease: 'power2.out', transformOrigin: 'left center' },
+          0.18
+        );
 
-      // EXIT (70-100%)
-      scrollTl.fromTo(
-        imageRef.current,
-        { y: 0, scale: 1, opacity: 1 },
-        { y: '-26vh', scale: 1.06, opacity: 0, ease: 'power2.in' },
-        0.70
-      );
+        revealTl.fromTo(
+          ctaRef.current,
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.55, ease: 'power2.out' },
+          0.22
+        );
 
-      scrollTl.fromTo(
-        [line1Ref.current, line2Ref.current, line3Ref.current],
-        { x: 0, opacity: 1 },
-        { x: '-18vw', opacity: 0, ease: 'power2.in', stagger: 0.02 },
-        0.70
-      );
-
-      scrollTl.fromTo(
-        attributionRef.current,
-        { x: 0, opacity: 1 },
-        { x: '18vw', opacity: 0, ease: 'power2.in' },
-        0.70
-      );
-
-      scrollTl.fromTo(
-        ruleRef.current,
-        { scaleX: 1, opacity: 1 },
-        { scaleX: 0, opacity: 0, ease: 'power2.in', transformOrigin: 'right center' },
-        0.72
-      );
-
-      scrollTl.fromTo(
-        ctaRef.current,
-        { y: 0, opacity: 1 },
-        { y: '12vh', opacity: 0, ease: 'power2.in' },
-        0.74
-      );
+        return () => {
+          revealTl.scrollTrigger?.kill();
+          revealTl.kill();
+        };
+      });
     }, section);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      mm.revert();
+    };
   }, []);
 
   const scrollToContact = () => {
@@ -145,11 +208,11 @@ const TestimonialSection = ({ className = '' }: TestimonialSectionProps) => {
         ref={imageRef}
         src="/testimonial_portrait.jpg"
         alt="Julian Decina"
-        className="absolute left-1/2 top-[52%] w-[56vw] max-w-[920px] h-auto -translate-x-1/2 -translate-y-1/2 z-[2] img-cinematic"
+        className="absolute left-1/2 top-[52%] w-[56vw] max-w-[920px] h-auto -translate-x-1/2 -translate-y-1/2 z-[2] img-cinematic max-md:top-[60%] max-md:w-[78vw]"
       />
 
       {/* Left quote */}
-      <div className="absolute left-[6vw] top-[22vh] z-[3] max-w-[40vw]">
+      <div className="absolute left-[6vw] top-[22vh] z-[3] max-w-[40vw] max-md:left-1/2 max-md:top-[14vh] max-md:max-w-[88vw] max-md:-translate-x-1/2 max-md:text-center">
         <div ref={line1Ref} className="overflow-hidden">
           <h2 className="font-display font-black uppercase text-[#F4F4F5] text-[clamp(28px,4.5vw,70px)] leading-[0.95] tracking-[-0.03em]">
             Julian Delivers
@@ -170,13 +233,13 @@ const TestimonialSection = ({ className = '' }: TestimonialSectionProps) => {
       {/* Red rule */}
       <div
         ref={ruleRef}
-        className="absolute left-[6vw] top-[56vh] w-[14vw] h-[3px] bg-[#E4141B] z-[3] origin-left"
+        className="absolute left-[6vw] top-[56vh] w-[14vw] h-[3px] bg-[#E4141B] z-[3] origin-left max-md:left-1/2 max-md:top-[34vh] max-md:w-[34vw] max-md:-translate-x-1/2"
       />
 
       {/* Right attribution */}
       <p
         ref={attributionRef}
-        className="absolute right-[6vw] top-[30vh] z-[3] font-mono text-sm uppercase tracking-[0.08em] text-[#A7A7AD]"
+        className="absolute right-[6vw] top-[30vh] z-[3] font-mono text-sm max-md:text-xs uppercase tracking-[0.08em] text-[#A7A7AD] max-md:left-1/2 max-md:right-auto max-md:top-[40vh] max-md:-translate-x-1/2 max-md:text-center"
       >
         — Brand Manager, Young LA
       </p>
@@ -185,7 +248,7 @@ const TestimonialSection = ({ className = '' }: TestimonialSectionProps) => {
       <button
         ref={ctaRef}
         onClick={scrollToContact}
-        className="absolute right-[6vw] bottom-[8vh] z-[3] btn-primary flex items-center gap-2"
+        className="absolute right-[6vw] bottom-[8vh] z-[3] btn-primary flex items-center gap-2 max-md:left-1/2 max-md:right-auto max-md:-translate-x-1/2"
       >
         Send Inquiry
         <Send className="w-3 h-3" />

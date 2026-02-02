@@ -17,12 +17,19 @@ function App() {
   const mainRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    // Global snap for pinned sections
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
+    let snapTrigger: ScrollTrigger | null = null;
+
+    // Global snap for pinned sections (desktop only)
     const setupGlobalSnap = () => {
+      snapTrigger?.kill();
+      snapTrigger = null;
+
       const pinned = ScrollTrigger.getAll()
         .filter(st => st.vars.pin)
         .sort((a, b) => a.start - b.start);
-      
+
       const maxScroll = ScrollTrigger.maxScroll(window);
       if (!maxScroll || pinned.length === 0) return;
 
@@ -32,7 +39,7 @@ function App() {
         center: (st.start + ((st.end ?? st.start) - st.start) * 0.5) / maxScroll,
       }));
 
-      ScrollTrigger.create({
+      snapTrigger = ScrollTrigger.create({
         snap: {
           snapTo: (value: number) => {
             const inPinned = pinnedRanges.some(
@@ -40,28 +47,37 @@ function App() {
             );
             if (!inPinned) return value;
 
-            const target = pinnedRanges.reduce(
+            return pinnedRanges.reduce(
               (closest, r) =>
                 Math.abs(r.center - value) < Math.abs(closest - value)
                   ? r.center
                   : closest,
               pinnedRanges[0]?.center ?? 0
             );
-            return target;
           },
-          duration: { min: 0.15, max: 0.35 },
-          delay: 0,
+          duration: { min: 0.18, max: 0.45 },
+          delay: 0.05,
           ease: 'power2.out',
         },
       });
     };
 
-    // Delay to allow all section ScrollTriggers to initialize
-    const timer = setTimeout(setupGlobalSnap, 500);
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 1024px)', () => {
+      // Delay to allow all section ScrollTriggers to initialize
+      const timer = window.setTimeout(setupGlobalSnap, 500);
+      return () => {
+        clearTimeout(timer);
+        snapTrigger?.kill();
+        snapTrigger = null;
+      };
+    });
 
     return () => {
-      clearTimeout(timer);
-      ScrollTrigger.getAll().forEach(st => st.kill());
+      mm.revert();
+      snapTrigger?.kill();
+      snapTrigger = null;
     };
   }, []);
 

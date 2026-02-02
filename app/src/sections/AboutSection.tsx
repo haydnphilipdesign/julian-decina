@@ -23,110 +23,173 @@ const AboutSection = ({ className = '' }: AboutSectionProps) => {
     const section = sectionRef.current;
     if (!section) return;
 
+    const mm = gsap.matchMedia();
+
     const ctx = gsap.context(() => {
-      const scrollTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: '+=130%',
-          pin: true,
-          scrub: 0.6,
-        },
+      mm.add('(min-width: 768px)', () => {
+        const scrollTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: '+=130%',
+            pin: true,
+            scrub: 0.6,
+          },
+        });
+
+        // ENTRANCE (0-30%)
+        // Image enters from bottom
+        scrollTl.fromTo(
+          imageRef.current,
+          { y: '100vh', scale: 1.10, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, ease: 'none' },
+          0
+        );
+
+        // Statement lines enter from left with stagger
+        scrollTl.fromTo(
+          line1Ref.current,
+          { x: '-40vw', opacity: 0 },
+          { x: 0, opacity: 1, ease: 'none' },
+          0
+        );
+        scrollTl.fromTo(
+          line2Ref.current,
+          { x: '-40vw', opacity: 0 },
+          { x: 0, opacity: 1, ease: 'none' },
+          0.06
+        );
+        scrollTl.fromTo(
+          line3Ref.current,
+          { x: '-40vw', opacity: 0 },
+          { x: 0, opacity: 1, ease: 'none' },
+          0.12
+        );
+
+        // Stats enter from right
+        scrollTl.fromTo(
+          statsRef.current,
+          { x: '40vw', opacity: 0 },
+          { x: 0, opacity: 1, ease: 'none' },
+          0.05
+        );
+
+        // Red rule draws in
+        scrollTl.fromTo(
+          ruleRef.current,
+          { scaleX: 0 },
+          { scaleX: 1, ease: 'none', transformOrigin: 'left center' },
+          0.10
+        );
+
+        // CTA fades in
+        scrollTl.fromTo(
+          ctaRef.current,
+          { y: 20, opacity: 0 },
+          { y: 0, opacity: 1, ease: 'none' },
+          0.15
+        );
+
+        // SETTLE (30-70%): Elements hold position
+
+        // EXIT (70-100%)
+        scrollTl.fromTo(
+          imageRef.current,
+          { y: 0, scale: 1, opacity: 1 },
+          { y: '-26vh', scale: 1.06, opacity: 0, ease: 'power2.in' },
+          0.70
+        );
+
+        scrollTl.fromTo(
+          [line1Ref.current, line2Ref.current, line3Ref.current],
+          { x: 0, opacity: 1 },
+          { x: '-18vw', opacity: 0, ease: 'power2.in', stagger: 0.02 },
+          0.70
+        );
+
+        scrollTl.fromTo(
+          statsRef.current,
+          { x: 0, opacity: 1 },
+          { x: '18vw', opacity: 0, ease: 'power2.in' },
+          0.70
+        );
+
+        scrollTl.fromTo(
+          ruleRef.current,
+          { scaleX: 1, opacity: 1 },
+          { scaleX: 0, opacity: 0, ease: 'power2.in', transformOrigin: 'right center' },
+          0.72
+        );
+
+        scrollTl.fromTo(
+          ctaRef.current,
+          { y: 0, opacity: 1 },
+          { y: '12vh', opacity: 0, ease: 'power2.in' },
+          0.74
+        );
+
+        return () => {
+          scrollTl.scrollTrigger?.kill();
+          scrollTl.kill();
+        };
       });
 
-      // ENTRANCE (0-30%)
-      // Image enters from bottom
-      scrollTl.fromTo(
-        imageRef.current,
-        { y: '100vh', scale: 1.10, opacity: 0 },
-        { y: 0, scale: 1, opacity: 1, ease: 'none' },
-        0
-      );
+      mm.add('(max-width: 767px)', () => {
+        const revealTl = gsap.timeline({
+          defaults: { immediateRender: false },
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 80%',
+            toggleActions: 'play none none none',
+          },
+        });
 
-      // Statement lines enter from left with stagger
-      scrollTl.fromTo(
-        line1Ref.current,
-        { x: '-40vw', opacity: 0 },
-        { x: 0, opacity: 1, ease: 'none' },
-        0
-      );
-      scrollTl.fromTo(
-        line2Ref.current,
-        { x: '-40vw', opacity: 0 },
-        { x: 0, opacity: 1, ease: 'none' },
-        0.06
-      );
-      scrollTl.fromTo(
-        line3Ref.current,
-        { x: '-40vw', opacity: 0 },
-        { x: 0, opacity: 1, ease: 'none' },
-        0.12
-      );
+        revealTl.fromTo(
+          imageRef.current,
+          { y: 28, scale: 1.03, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.9, ease: 'power2.out' },
+          0
+        );
 
-      // Stats enter from right
-      scrollTl.fromTo(
-        statsRef.current,
-        { x: '40vw', opacity: 0 },
-        { x: 0, opacity: 1, ease: 'none' },
-        0.05
-      );
+        revealTl.fromTo(
+          [line1Ref.current, line2Ref.current, line3Ref.current],
+          { x: -18, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.7, ease: 'power2.out', stagger: 0.08 },
+          0.05
+        );
 
-      // Red rule draws in
-      scrollTl.fromTo(
-        ruleRef.current,
-        { scaleX: 0 },
-        { scaleX: 1, ease: 'none', transformOrigin: 'left center' },
-        0.10
-      );
+        revealTl.fromTo(
+          statsRef.current,
+          { x: 18, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.7, ease: 'power2.out' },
+          0.12
+        );
 
-      // CTA fades in
-      scrollTl.fromTo(
-        ctaRef.current,
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, ease: 'none' },
-        0.15
-      );
+        revealTl.fromTo(
+          ruleRef.current,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.5, ease: 'power2.out', transformOrigin: 'left center' },
+          0.16
+        );
 
-      // SETTLE (30-70%): Elements hold position
+        revealTl.fromTo(
+          ctaRef.current,
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.55, ease: 'power2.out' },
+          0.2
+        );
 
-      // EXIT (70-100%)
-      scrollTl.fromTo(
-        imageRef.current,
-        { y: 0, scale: 1, opacity: 1 },
-        { y: '-26vh', scale: 1.06, opacity: 0, ease: 'power2.in' },
-        0.70
-      );
-
-      scrollTl.fromTo(
-        [line1Ref.current, line2Ref.current, line3Ref.current],
-        { x: 0, opacity: 1 },
-        { x: '-18vw', opacity: 0, ease: 'power2.in', stagger: 0.02 },
-        0.70
-      );
-
-      scrollTl.fromTo(
-        statsRef.current,
-        { x: 0, opacity: 1 },
-        { x: '18vw', opacity: 0, ease: 'power2.in' },
-        0.70
-      );
-
-      scrollTl.fromTo(
-        ruleRef.current,
-        { scaleX: 1, opacity: 1 },
-        { scaleX: 0, opacity: 0, ease: 'power2.in', transformOrigin: 'right center' },
-        0.72
-      );
-
-      scrollTl.fromTo(
-        ctaRef.current,
-        { y: 0, opacity: 1 },
-        { y: '12vh', opacity: 0, ease: 'power2.in' },
-        0.74
-      );
+        return () => {
+          revealTl.scrollTrigger?.kill();
+          revealTl.kill();
+        };
+      });
     }, section);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      mm.revert();
+    };
   }, []);
 
   return (
@@ -140,11 +203,11 @@ const AboutSection = ({ className = '' }: AboutSectionProps) => {
         ref={imageRef}
         src="/about_portrait.jpg"
         alt="Julian Decina"
-        className="absolute left-1/2 top-[52%] w-[56vw] max-w-[920px] h-auto -translate-x-1/2 -translate-y-1/2 z-[2] img-cinematic"
+        className="absolute left-1/2 top-[52%] w-[56vw] max-w-[920px] h-auto -translate-x-1/2 -translate-y-1/2 z-[2] img-cinematic max-md:top-[60%] max-md:w-[78vw]"
       />
 
       {/* Left statement */}
-      <div className="absolute left-[6vw] top-[22vh] z-[3] max-w-[34vw]">
+      <div className="absolute left-[6vw] top-[22vh] z-[3] max-w-[34vw] max-md:left-1/2 max-md:top-[14vh] max-md:max-w-[88vw] max-md:-translate-x-1/2 max-md:text-center">
         <div ref={line1Ref} className="overflow-hidden">
           <h2 className="font-display font-black uppercase text-[#F4F4F5] text-[clamp(36px,6vw,90px)] leading-[0.9] tracking-[-0.04em]">
             I Create
@@ -165,22 +228,22 @@ const AboutSection = ({ className = '' }: AboutSectionProps) => {
       {/* Red rule */}
       <div
         ref={ruleRef}
-        className="absolute left-[6vw] top-[54vh] w-[14vw] h-[3px] bg-[#E4141B] z-[3] origin-left"
+        className="absolute left-[6vw] top-[54vh] w-[14vw] h-[3px] bg-[#E4141B] z-[3] origin-left max-md:left-1/2 max-md:top-[36vh] max-md:w-[34vw] max-md:-translate-x-1/2"
       />
 
       {/* Right stats */}
       <div
         ref={statsRef}
-        className="absolute right-[6vw] top-[26vh] z-[3] text-right"
+        className="absolute right-[6vw] top-[26vh] z-[3] text-right max-md:left-1/2 max-md:right-auto max-md:top-[44vh] max-md:-translate-x-1/2 max-md:text-center"
       >
         <div className="space-y-4">
-          <p className="font-mono text-sm uppercase tracking-[0.08em] text-[#F4F4F5]">
+          <p className="font-mono text-sm max-md:text-xs uppercase tracking-[0.08em] text-[#F4F4F5]">
             350K+ Combined Following
           </p>
-          <p className="font-mono text-sm uppercase tracking-[0.08em] text-[#F4F4F5]">
+          <p className="font-mono text-sm max-md:text-xs uppercase tracking-[0.08em] text-[#F4F4F5]">
             Millions of Monthly Views
           </p>
-          <p className="font-mono text-sm uppercase tracking-[0.08em] text-[#E4141B]">
+          <p className="font-mono text-sm max-md:text-xs uppercase tracking-[0.08em] text-[#E4141B]">
             Young LA & Axe & Sledge Athlete
           </p>
         </div>
@@ -192,7 +255,7 @@ const AboutSection = ({ className = '' }: AboutSectionProps) => {
         href="https://youtube.com/@juliandecina"
         target="_blank"
         rel="noopener noreferrer"
-        className="absolute right-[6vw] bottom-[8vh] z-[3] btn-primary flex items-center gap-2"
+        className="absolute right-[6vw] bottom-[8vh] z-[3] btn-primary flex items-center gap-2 max-md:left-1/2 max-md:right-auto max-md:-translate-x-1/2"
       >
         Watch on YouTube
         <ExternalLink className="w-3 h-3" />

@@ -119,6 +119,7 @@
 .section-pinned {
   width: 100vw;
   height: 100vh;
+  height: 100svh;
   position: relative;
   overflow: hidden;
   display: flex;

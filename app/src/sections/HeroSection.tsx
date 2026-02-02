@@ -23,6 +23,8 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
     const section = sectionRef.current;
     if (!section) return;
 
+    const mm = gsap.matchMedia();
+
     const ctx = gsap.context(() => {
       // Auto-play entrance animation on load
       const loadTl = gsap.timeline({ delay: 0.3 });
@@ -97,88 +99,98 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
         );
       }
 
-      // Scroll-driven exit animation
-      const scrollTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: '+=130%',
-          pin: true,
-          scrub: 0.6,
-          onLeaveBack: () => {
-            // Reset all elements to visible when scrolling back to top
-            gsap.set([imageRef.current, julianRef.current, decinaRef.current, ruleRef.current, taglineRef.current, ctaRef.current], {
-              opacity: 1,
-              x: 0,
-              y: 0,
-              scaleX: 1,
-            });
+      mm.add('(min-width: 768px)', () => {
+        // Scroll-driven exit animation (desktop/tablet)
+        const scrollTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: '+=130%',
+            pin: true,
+            scrub: 0.6,
+            onLeaveBack: () => {
+              // Reset all elements to visible when scrolling back to top
+              gsap.set([imageRef.current, julianRef.current, decinaRef.current, ruleRef.current, taglineRef.current, ctaRef.current], {
+                opacity: 1,
+                x: 0,
+                y: 0,
+                scaleX: 1,
+              });
+            },
           },
-        },
+        });
+
+        // ENTRANCE (0-30%): Hold - elements already in place from load animation
+        // SETTLE (30-70%): Static
+        // EXIT (70-100%): Elements exit
+
+        // Image exit
+        scrollTl.fromTo(
+          imageRef.current,
+          { y: 0, scale: 1, opacity: 1 },
+          { y: '-22vh', scale: 1.06, opacity: 0, ease: 'power2.in' },
+          0.70
+        );
+
+        // Ghost image exit
+        scrollTl.fromTo(
+          ghostImageRef.current,
+          { opacity: 0.12 },
+          { opacity: 0, ease: 'power2.in' },
+          0.70
+        );
+
+        // JULIAN exit
+        scrollTl.fromTo(
+          julianRef.current,
+          { x: 0, opacity: 1 },
+          { x: '-18vw', opacity: 0, ease: 'power2.in' },
+          0.70
+        );
+
+        // DECINA exit
+        scrollTl.fromTo(
+          decinaRef.current,
+          { x: 0, opacity: 1 },
+          { x: '18vw', opacity: 0, ease: 'power2.in' },
+          0.70
+        );
+
+        // Red rule exit
+        scrollTl.fromTo(
+          ruleRef.current,
+          { scaleX: 1, opacity: 1 },
+          { scaleX: 0, opacity: 0, ease: 'power2.in', transformOrigin: 'right center' },
+          0.72
+        );
+
+        // Tagline exit
+        scrollTl.fromTo(
+          taglineRef.current,
+          { y: 0, opacity: 1 },
+          { y: '12vh', opacity: 0, ease: 'power2.in' },
+          0.74
+        );
+
+        // CTA exit
+        scrollTl.fromTo(
+          ctaRef.current,
+          { y: 0, opacity: 1 },
+          { y: '12vh', opacity: 0, ease: 'power2.in' },
+          0.76
+        );
+
+        return () => {
+          scrollTl.scrollTrigger?.kill();
+          scrollTl.kill();
+        };
       });
-
-      // ENTRANCE (0-30%): Hold - elements already in place from load animation
-      // SETTLE (30-70%): Static
-      // EXIT (70-100%): Elements exit
-
-      // Image exit
-      scrollTl.fromTo(
-        imageRef.current,
-        { y: 0, scale: 1, opacity: 1 },
-        { y: '-22vh', scale: 1.06, opacity: 0, ease: 'power2.in' },
-        0.70
-      );
-
-      // Ghost image exit
-      scrollTl.fromTo(
-        ghostImageRef.current,
-        { opacity: 0.12 },
-        { opacity: 0, ease: 'power2.in' },
-        0.70
-      );
-
-      // JULIAN exit
-      scrollTl.fromTo(
-        julianRef.current,
-        { x: 0, opacity: 1 },
-        { x: '-18vw', opacity: 0, ease: 'power2.in' },
-        0.70
-      );
-
-      // DECINA exit
-      scrollTl.fromTo(
-        decinaRef.current,
-        { x: 0, opacity: 1 },
-        { x: '18vw', opacity: 0, ease: 'power2.in' },
-        0.70
-      );
-
-      // Red rule exit
-      scrollTl.fromTo(
-        ruleRef.current,
-        { scaleX: 1, opacity: 1 },
-        { scaleX: 0, opacity: 0, ease: 'power2.in', transformOrigin: 'right center' },
-        0.72
-      );
-
-      // Tagline exit
-      scrollTl.fromTo(
-        taglineRef.current,
-        { y: 0, opacity: 1 },
-        { y: '12vh', opacity: 0, ease: 'power2.in' },
-        0.74
-      );
-
-      // CTA exit
-      scrollTl.fromTo(
-        ctaRef.current,
-        { y: 0, opacity: 1 },
-        { y: '12vh', opacity: 0, ease: 'power2.in' },
-        0.76
-      );
     }, section);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      mm.revert();
+    };
   }, []);
 
   return (
@@ -192,7 +204,7 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
         ref={ghostImageRef}
         src="/hero_portrait.jpg"
         alt=""
-        className="absolute left-1/2 top-[52%] w-[56vw] max-w-[920px] h-auto -translate-x-1/2 -translate-y-1/2 opacity-0 pointer-events-none"
+        className="absolute left-1/2 top-[52%] w-[56vw] max-w-[920px] h-auto -translate-x-1/2 -translate-y-1/2 opacity-0 pointer-events-none max-md:top-[58%] max-md:w-[78vw]"
         style={{ marginLeft: '2vw' }}
       />
 
@@ -201,24 +213,27 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
         ref={imageRef}
         src="/hero_portrait.jpg"
         alt="Julian Decina"
-        className="absolute left-1/2 top-[52%] w-[56vw] max-w-[920px] h-auto -translate-x-1/2 -translate-y-1/2 z-[2] img-cinematic"
+        className="absolute left-1/2 top-[52%] w-[56vw] max-w-[920px] h-auto -translate-x-1/2 -translate-y-1/2 z-[2] img-cinematic max-md:top-[58%] max-md:w-[78vw]"
       />
 
-      {/* JULIAN text - left */}
-      <h1
-        ref={julianRef}
-        className="absolute left-[6vw] top-[18vh] z-[3] font-display font-black uppercase text-[#F4F4F5] text-[clamp(48px,10vw,140px)] leading-[0.85] tracking-[-0.04em]"
-      >
-        Julian
-      </h1>
+      {/* Name */}
+      <div className="absolute left-[6vw] right-[6vw] top-[18vh] z-[3] flex flex-wrap items-baseline justify-between gap-x-[4vw] max-[399px]:flex-col max-[399px]:items-center max-[399px]:gap-y-1">
+        {/* JULIAN text - left */}
+        <h1
+          ref={julianRef}
+          className="shrink-0 font-display font-black uppercase text-[#F4F4F5] text-[clamp(48px,10vw,140px)] leading-[0.85] tracking-[-0.04em] whitespace-nowrap max-[399px]:w-full max-[399px]:text-center"
+        >
+          Julian
+        </h1>
 
-      {/* DECINA text - right */}
-      <h1
-        ref={decinaRef}
-        className="absolute right-[6vw] top-[18vh] z-[3] font-display font-black uppercase text-[#F4F4F5] text-[clamp(48px,10vw,140px)] leading-[0.85] tracking-[-0.04em]"
-      >
-        Decina
-      </h1>
+        {/* DECINA text - right */}
+        <h1
+          ref={decinaRef}
+          className="shrink-0 font-display font-black uppercase text-[#F4F4F5] text-[clamp(48px,10vw,140px)] leading-[0.85] tracking-[-0.04em] whitespace-nowrap max-[399px]:w-full max-[399px]:text-center"
+        >
+          Decina
+        </h1>
+      </div>
 
       {/* Red underline rule */}
       <div
