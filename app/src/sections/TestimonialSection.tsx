@@ -1,0 +1,197 @@
+import { useRef, useLayoutEffect } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Send } from 'lucide-react';
+
+gsap.registerPlugin(ScrollTrigger);
+
+interface TestimonialSectionProps {
+  className?: string;
+}
+
+const TestimonialSection = ({ className = '' }: TestimonialSectionProps) => {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const line1Ref = useRef<HTMLDivElement>(null);
+  const line2Ref = useRef<HTMLDivElement>(null);
+  const line3Ref = useRef<HTMLDivElement>(null);
+  const attributionRef = useRef<HTMLParagraphElement>(null);
+  const ruleRef = useRef<HTMLDivElement>(null);
+  const ctaRef = useRef<HTMLButtonElement>(null);
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const ctx = gsap.context(() => {
+      const scrollTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: '+=130%',
+          pin: true,
+          scrub: 0.6,
+        },
+      });
+
+      // ENTRANCE (0-30%)
+      // Image enters from bottom
+      scrollTl.fromTo(
+        imageRef.current,
+        { y: '100vh', scale: 1.10, opacity: 0 },
+        { y: 0, scale: 1, opacity: 1, ease: 'none' },
+        0
+      );
+
+      // Quote lines enter from left with stagger
+      scrollTl.fromTo(
+        line1Ref.current,
+        { x: '-45vw', opacity: 0 },
+        { x: 0, opacity: 1, ease: 'none' },
+        0
+      );
+      scrollTl.fromTo(
+        line2Ref.current,
+        { x: '-45vw', opacity: 0 },
+        { x: 0, opacity: 1, ease: 'none' },
+        0.06
+      );
+      scrollTl.fromTo(
+        line3Ref.current,
+        { x: '-45vw', opacity: 0 },
+        { x: 0, opacity: 1, ease: 'none' },
+        0.12
+      );
+
+      // Attribution enters from right
+      scrollTl.fromTo(
+        attributionRef.current,
+        { x: '45vw', opacity: 0 },
+        { x: 0, opacity: 1, ease: 'none' },
+        0.08
+      );
+
+      // Red rule draws in
+      scrollTl.fromTo(
+        ruleRef.current,
+        { scaleX: 0 },
+        { scaleX: 1, ease: 'none', transformOrigin: 'left center' },
+        0.10
+      );
+
+      // CTA fades in
+      scrollTl.fromTo(
+        ctaRef.current,
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, ease: 'none' },
+        0.14
+      );
+
+      // EXIT (70-100%)
+      scrollTl.fromTo(
+        imageRef.current,
+        { y: 0, scale: 1, opacity: 1 },
+        { y: '-26vh', scale: 1.06, opacity: 0, ease: 'power2.in' },
+        0.70
+      );
+
+      scrollTl.fromTo(
+        [line1Ref.current, line2Ref.current, line3Ref.current],
+        { x: 0, opacity: 1 },
+        { x: '-18vw', opacity: 0, ease: 'power2.in', stagger: 0.02 },
+        0.70
+      );
+
+      scrollTl.fromTo(
+        attributionRef.current,
+        { x: 0, opacity: 1 },
+        { x: '18vw', opacity: 0, ease: 'power2.in' },
+        0.70
+      );
+
+      scrollTl.fromTo(
+        ruleRef.current,
+        { scaleX: 1, opacity: 1 },
+        { scaleX: 0, opacity: 0, ease: 'power2.in', transformOrigin: 'right center' },
+        0.72
+      );
+
+      scrollTl.fromTo(
+        ctaRef.current,
+        { y: 0, opacity: 1 },
+        { y: '12vh', opacity: 0, ease: 'power2.in' },
+        0.74
+      );
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
+
+  const scrollToContact = () => {
+    const contactSection = document.getElementById('contact');
+    if (contactSection) {
+      contactSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <section
+      ref={sectionRef}
+      id="testimonial"
+      className={`section-pinned bg-[#0B0B0D] ${className}`}
+    >
+      {/* Portrait image */}
+      <img
+        ref={imageRef}
+        src="/testimonial_portrait.jpg"
+        alt="Julian Decina"
+        className="absolute left-1/2 top-[52%] w-[56vw] max-w-[920px] h-auto -translate-x-1/2 -translate-y-1/2 z-[2] img-cinematic"
+      />
+
+      {/* Left quote */}
+      <div className="absolute left-[6vw] top-[22vh] z-[3] max-w-[40vw]">
+        <div ref={line1Ref} className="overflow-hidden">
+          <h2 className="font-display font-black uppercase text-[#F4F4F5] text-[clamp(28px,4.5vw,70px)] leading-[0.95] tracking-[-0.03em]">
+            Julian Delivers
+          </h2>
+        </div>
+        <div ref={line2Ref} className="overflow-hidden">
+          <h2 className="font-display font-black uppercase text-[#F4F4F5] text-[clamp(28px,4.5vw,70px)] leading-[0.95] tracking-[-0.03em]">
+            Engagement And
+          </h2>
+        </div>
+        <div ref={line3Ref} className="overflow-hidden">
+          <h2 className="font-display font-black uppercase text-[#F4F4F5] text-[clamp(28px,4.5vw,70px)] leading-[0.95] tracking-[-0.03em]">
+            Professionalism.
+          </h2>
+        </div>
+      </div>
+
+      {/* Red rule */}
+      <div
+        ref={ruleRef}
+        className="absolute left-[6vw] top-[56vh] w-[14vw] h-[3px] bg-[#E4141B] z-[3] origin-left"
+      />
+
+      {/* Right attribution */}
+      <p
+        ref={attributionRef}
+        className="absolute right-[6vw] top-[30vh] z-[3] font-mono text-sm uppercase tracking-[0.08em] text-[#A7A7AD]"
+      >
+        — Brand Manager, Young LA
+      </p>
+
+      {/* CTA Button */}
+      <button
+        ref={ctaRef}
+        onClick={scrollToContact}
+        className="absolute right-[6vw] bottom-[8vh] z-[3] btn-primary flex items-center gap-2"
+      >
+        Send Inquiry
+        <Send className="w-3 h-3" />
+      </button>
+    </section>
+  );
+};
+
+export default TestimonialSection;
